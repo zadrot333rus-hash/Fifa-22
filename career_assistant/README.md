@@ -5,13 +5,13 @@ A Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots
 ## Quick start
 1. Install 64-bit Python 3.11 or newer.
 2. Run `build.bat` to create an isolated environment, install dependencies, and build the executable.
-3. Launch `dist\\Fifa22CareerAssistant\\Fifa22CareerAssistant.exe`.
+3. Launch `dist\Fifa22CareerAssistant\Fifa22CareerAssistant.exe`.
 4. Use **Import data** and select a JSON, CSV, or Live Editor log snapshot. A sample is provided in `data/sample_career.json`.
 
 For development:
 ```bat
 py -3.11 -m venv .venv
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 pip install -r requirements.txt
 python main.py
 ```
