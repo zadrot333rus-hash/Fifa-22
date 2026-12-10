@@ -98,7 +98,10 @@ def save_rotation_snapshot(players,match_date=None):
     p=BRIDGE/"rotation_history.json"
     try: data=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"players":{}}
     except Exception: data={"players":{}}
-    stamp=str(match_date or datetime.now().date().isoformat())
+    if isinstance(match_date,dict) and {"year","month","day"}.issubset(match_date):
+        stamp=f"{int(match_date['year']):04d}-{int(match_date['month']):02d}-{int(match_date['day']):02d}"
+    else:
+        stamp=str(match_date or datetime.now().date().isoformat())
     if data.get("last_update")==stamp:
         return p
     for player in players:
