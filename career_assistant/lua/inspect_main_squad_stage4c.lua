@@ -61,7 +61,7 @@ for _, row in pairs(players) do
             preferredposition1 = get(row, "preferredposition1"),
             pace = get(row, "pace"),
             acceleration = get(row, "acceleration"),
-            sprint speed = get(row, "sprintspeed"),
+            sprintspeed = get(row, "sprintspeed"),
             stamina = get(row, "stamina"),
             strength = get(row, "strength"),
             agility = get(row, "agility"),
