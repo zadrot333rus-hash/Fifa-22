@@ -99,3 +99,21 @@ def save_rotation_snapshot(players,match_date=None):
             entry["estimated_fitness"]=min(100,entry["estimated_fitness"]+8)
     p.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     return p
+
+def load_rotation_estimates():
+    path=BRIDGE/"rotation_history.json"
+    if not path.exists(): return {}
+    try:
+        data=json.loads(path.read_text(encoding="utf-8"))
+        return data.get("players",{})
+    except Exception: return {}
+
+def apply_rotation_fallback(players):
+    """Apply only local estimates where no real fitness/stamina value exists."""
+    history=load_rotation_estimates()
+    for player in players:
+        if player.get("fitness") is not None or player.get("stamina") is not None: continue
+        key=str(player.get("playerid") or player.get("name"))
+        if key in history:
+            player["estimated_fitness"]=history[key].get("estimated_fitness")
+    return players
