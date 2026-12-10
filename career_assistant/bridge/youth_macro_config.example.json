@@ -1,0 +1,11 @@
+{
+  "window_title": "FIFA 22",
+  "hotkey": "F8",
+  "delay_seconds": 0.6,
+  "clicks": {
+    "open_scout_network": [],
+    "send_scout": [],
+    "sign_youth_candidate": []
+  },
+  "instructions": "Coordinates are screen pixels for your FIFA display resolution. Calibrate carefully. Each click requires a confirmation dialog."
+}
