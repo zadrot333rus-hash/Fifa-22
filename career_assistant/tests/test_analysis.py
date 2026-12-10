@@ -33,6 +33,7 @@ class BridgeTests(unittest.TestCase):
    lineup=[{"slot":slot,"player":{"playerid":i+1}} for i,slot in enumerate(["GK","RB","CB","CB","LB","CDM","CDM","RM","CAM","LM","ST"])]
    path=live_bridge.export_lineup_command(lineup,"4-2-3-1")
    self.assertTrue(path.exists())
+   self.assertTrue((root/"out"/"lineup_command.json").exists())
    self.assertIn("EditDBTableField",path.read_text())
    self.assertIn('slot="cb2"',path.read_text())
   live_bridge.CONFIG,live_bridge.OUT=old_config,old_out
