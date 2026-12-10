@@ -29,10 +29,13 @@ def export_lineup_command(lineup,formation,team_id=None):
     schema=load_schema()
     team_id=team_id if team_id is not None else schema["team_id"]
     selected=[]
+    counts={}
     for item in lineup:
         player=item.get("player",item)
         pid=player.get("playerid")
-        slot=item.get("slot")
+        base=item.get("slot")
+        counts[base]=counts.get(base,0)+1
+        slot=f"{base}{counts[base]}" if base in ("CB","CDM","CM","ST") else base
         if pid is None or slot not in schema["slot_values"]:
             continue
         selected.append({"slot":slot,"playerid":int(pid),"slot_value":schema["slot_values"][slot]})
