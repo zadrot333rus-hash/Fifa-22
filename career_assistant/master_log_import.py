@@ -103,6 +103,10 @@ def parse_master_log(text: str) -> dict[str, Any]:
 
     players: list[dict[str, Any]] = []
     for pid, raw in raw_players.items():
+        # The players table also contains the nine academy prospects; keep the senior
+        # squad strictly anchored to teamplayerlinks for the managed club.
+        if pid not in links:
+            continue
         link = links.get(pid, {})
         first = names.get(str(raw.get("firstnameid")), "")
         last = names.get(str(raw.get("lastnameid")), "")
