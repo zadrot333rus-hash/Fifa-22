@@ -76,14 +76,28 @@ class Assistant(QMainWindow):
  def open_folder(self,p):
   p.mkdir(parents=True,exist_ok=True);os.startfile(str(p))
  def import_data(self):
-  path,_=QFileDialog.getOpenFileName(self,"Импортировать карьеру",str(DATA),"Данные (*.json *.csv)")
+  path,_=QFileDialog.getOpenFileName(self,"Импортировать карьеру",str(DATA),"Данные (*.json *.csv *.log *.txt)")
   if path:self.load_path(Path(path))
  def load_path(self,path):
   try:
    if path.suffix.lower()==".json":self.data=json.loads(path.read_text(encoding="utf-8-sig"))
    elif path.suffix.lower()==".csv":
     with path.open(encoding="utf-8-sig",newline="") as f:self.data={"club":{"name":"Imported CSV","budget":0},"players":list(csv.DictReader(f))}
-   else:raise ValueError("Поддерживаются JSON и CSV")
+   elif path.suffix.lower() in (".log",".txt"):
+    lines=path.read_text(encoding="utf-8-sig",errors="replace").splitlines()
+    chunks={}
+    for line in lines:
+     marker="FIFA22CA_JSON_PART|"
+     if marker in line:
+      tail=line.split(marker,1)[1]
+      try:
+       part,chunk=tail.split("|",1);chunks[int(part)]=chunk
+      except (ValueError,TypeError):pass
+    if not chunks:raise ValueError("В файле не найдены строки FIFA22CA_JSON_PART|номер|данные")
+    expected=list(range(1,max(chunks)+1))
+    if sorted(chunks)!=expected:raise ValueError("Экспорт Live Editor неполный: отсутствуют части JSON")
+    self.data=json.loads("".join(chunks[i] for i in expected))
+   else:raise ValueError("Поддерживаются JSON, CSV и LOG/TXT из Live Editor")
    self.refresh();self.log(f"Загружен файл: {path.name}")
   except Exception as e:QMessageBox.critical(self,"Ошибка импорта",str(e))
  def refresh(self):
