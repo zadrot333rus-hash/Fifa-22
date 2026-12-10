@@ -12,6 +12,7 @@ def inspect_process():
         pm=pymem.Pymem("FIFA22.exe")
         result.update({"process_found":True,"pid":pm.process_id,"supported":False,
                        "reason":"Process detected. No verified fitness offset is available; no memory address was read or written."})
+        pm.close_process()
     except Exception as exc:
         result.update({"process_found":False,"reason":f"FIFA22.exe not found or access denied: {exc}"})
     return result
