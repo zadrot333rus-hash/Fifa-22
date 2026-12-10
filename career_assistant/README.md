@@ -22,12 +22,9 @@ Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots, 
 ### B. Export the real save schema
 - Copy `lua\\dump_full_schema.lua` into the Live Editor `lua\\scripts` folder (or execute it from the Lua Engine file picker).
 - Run `dump_full_schema.lua` while the Manager Career save is loaded.
-- The script calls the documented `GetDBTablesNames()`, `GetDBTableFields()`, and `GetDBTableRows()` APIs. It is read-only and writes:
-  - `dump_full_schema.json`
-  - `dump_full_schema.txt`
-- The files are created in the Live Editor process working directory (normally the FIFA 22 game directory). If writing is blocked, the Live Editor log will contain `FIFA22CA_SCHEMA_WRITE_ERROR` and per-table fallback diagnostics.
-- Send **dump_full_schema.json** back in the ChatGPT conversation. Keep the TXT as a human-readable backup.
-- The dump contains the full accessible table-name list and, for matching table names (youth/scout/team/sheet/player/career/fitness/injury), exact columns and up to three sample rows.
+- The current `dump_full_schema.lua` is **Stage 1 only**: it calls only the documented `IsInCM()` and `GetDBTablesNames()` APIs, then writes table names to the Live Editor log using `Log()`. It deliberately does not call `ReloadDB`, `GetDBTableFields`, `GetDBTableRows`, `io.open`, or any database write function.
+- Open the newest log in the Live Editor installation's `Logs` folder and send it back. Search for `FIFA22CA_SCHEMA_STAGE1_DONE` and `FIFA22CA_SCHEMA_TABLE|`.
+- Once Stage 1 is confirmed stable, a separate Stage 2 script will inspect one table at a time and log its columns. Stage 3 will read a few sample rows only from confirmed small tables. This staged approach avoids bulk-reading large player/team tables and isolates any incompatible API call.
 
 ### C. Existing lineup / status tools
 - `diagnose_career_tables.lua` and `export_player_status.lua` are exploratory/read-only helpers. Do not treat `teamplayerlinks` as proof of the active tactical lineup.
