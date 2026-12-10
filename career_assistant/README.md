@@ -33,6 +33,15 @@ Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots, 
 - `SetPlayerFitness(playerid, new_fitness)` and `SetPlayerSharpness(playerid, new_sharpness)` are documented setters, not getters. The assistant does not infer live fitness from the base player `stamina` attribute.
 - The memory diagnostic only checks whether `FIFA22.exe` can be opened by pymem. It does not read or write unverified offsets.
 
+## Importing the MASTER career diagnostic
+
+The desktop app accepts the read-only `FIFA22CA_MASTER_` Live Editor log directly:
+1. Save all lines beginning with `FIFA22CA_MASTER_` into a `.log` or `.txt` file.
+2. In the app, choose **Импортировать карьеру** and select that file.
+3. The dashboard imports the 21 senior squad players and the nine academy records from the current Milan report.
+
+The importer joins first/last names through `playernames`, reads OVR/potential and base attributes, retains contract and season-stat data where present, and keeps academy prospects separate from the senior roster. It deliberately does not invent current Fitness, player age, a transfer budget, or position names when the diagnostic does not establish them. Position values are shown as raw IDs until a verified mapping is available. The current report returned an unusable date object and a zero budget, so those values remain unknown.
+
 ## Research findings and current limits
 
 - Live Editor Lua is Lua 5.3.4; scripts run from **F11 → Lua Engine**.
@@ -47,7 +56,7 @@ Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots, 
 - **Lineup:** formation recommendation and guarded Lua command generation; actual active teamsheet schema still needs proof.
 - **Fitness/status:** available DB field discovery, status import, process-open diagnostic, and local minutes-based rotation fallback. No undocumented memory offsets.
 - **Youth academy:** no clicker, macro, screen coordinates, F8 hotkey, or keyboard/mouse automation. Programmatic scouting/report/signing work is intentionally pending exact save schema and a safe write test.
-- **Schema inspector:** read-only full accessible table-name dump, matching table columns, and up to three sample rows per match.
+- **Schema inspector:** read-only table-name/schema inspection and the MASTER diagnostic exporter. The desktop app can parse MASTER logs into the career model.
 - **Build:** Windows PyInstaller build and pytest run; GitHub Actions workflow builds on Windows.
 
 Never run database edits against your only career save. Back it up first and verify changes in a separate save slot.
