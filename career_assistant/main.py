@@ -151,15 +151,15 @@ class Assistant(QMainWindow):
  def refresh(self):
   ps=self.data.get("players",[]);self.club_title.setText(f'{self.data.get("club",{}).get("name","Unknown club")} | FIFA 22 Career')
   ovrs=[float(p["ovr"]) for p in ps if p.get("ovr") is not None]
-  forms=[min(float(p[k]) for k in ("fitness","stamina","estimated_fitness") if p.get(k) is not None) for p in ps if any(p.get(k) is not None for k in ("fitness","stamina","estimated_fitness"))]
+  forms=[min(float(p[k]) for k in ("fitness","estimated_fitness") if p.get(k) is not None) for p in ps if any(p.get(k) is not None for k in ("fitness","stamina","estimated_fitness"))]
   avg=sum(ovrs)/len(ovrs) if ovrs else None;fit=sum(forms)/len(forms) if forms else None
   unavailable=sum(bool(p.get("injured") or p.get("suspended")) for p in ps)
   for w,v in zip(self.kpis,[len(ps),f"{avg:.1f}" if avg is not None else "Н/Д",f"{fit:.1f}" if fit is not None else "Н/Д",unavailable]):w.setText(str(v))
-  rows=[{**p,"fitness_display":p.get("fitness",p.get("stamina",p.get("estimated_fitness","Н/Д"))),"status":"Травма" if p.get("injured") else "Дисквалификация" if p.get("suspended") else "Оценка ротации" if p.get("estimated_fitness") is not None and p.get("fitness") is None and p.get("stamina") is None else "Доступен"} for p in ps]
+  rows=[{**p,"fitness_display":p.get("fitness",p.get("estimated_fitness","Н/Д")),"status":"Травма" if p.get("injured") else "Дисквалификация" if p.get("suspended") else "Оценка ротации" if p.get("estimated_fitness") is not None and p.get("fitness") is None and p.get("estimated_fitness") is None else "Доступен"} for p in ps]
   self.fill(self.squad_table,rows,["name","position","ovr","potential","age","fitness_display","stamina","status"])
  def run_pre(self):
   r=recommend_lineup(self.data.get("players",[]),self.formation.currentText(),self.minfit.value())
-  rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness",x["player"].get("stamina",x["player"].get("estimated_fitness","Н/Д")) ),"score":x["score"]} for x in r["players"]]
+  rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness",x["player"].get("estimated_fitness","Н/Д")),"score":x["score"]} for x in r["players"]]
   self.last_lineup=r["players"]
   self.fill(self.pre_table,rows,["slot","name","ovr","fitness","score"]);notes=opponent_notes(self.data.get("opponent",{}))
   if any(p.get("estimated_fitness") is not None for p in self.data.get("players",[])):notes.append("В расчёте есть локальная оценка ротации. Это не реальный Fitness из FIFA; проверяйте игроков вручную перед матчем.")
