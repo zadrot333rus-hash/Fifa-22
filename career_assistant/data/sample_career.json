@@ -1,0 +1,28 @@
+{
+ "club":{"name":"Wolfsburg","budget":40000000,"style":"high_press"},
+ "formation":"4-2-3-1",
+ "players":[
+  {"name":"Koen Casteels","position":"GK","ovr":83,"potential":83,"age":32,"fitness":95,"stamina":82,"value":9000000},
+  {"name":"Maxence Lacroix","position":"CB","ovr":82,"potential":87,"age":21,"fitness":91,"stamina":88,"pace":84,"strength":82,"defending":82,"jumping":79,"value":28000000},
+  {"name":"Sebastiaan Bornauw","position":"CB","ovr":78,"potential":82,"age":22,"fitness":80,"stamina":84,"pace":68,"strength":84,"defending":78,"jumping":83,"value":12000000},
+  {"name":"Ridle Baku","position":"RB","ovr":80,"potential":84,"age":23,"fitness":87,"stamina":91,"pace":85,"defending":75,"value":20000000},
+  {"name":"Paulo Otavio","position":"LB","ovr":76,"potential":78,"age":27,"fitness":60,"stamina":76,"pace":78,"defending":74,"value":7000000},
+  {"name":"Maximilian Arnold","position":"CDM","ovr":82,"potential":82,"age":27,"fitness":89,"stamina":85,"passing":86,"defending":78,"value":18000000},
+  {"name":"Aster Vranckx","position":"CM","ovr":75,"potential":86,"age":18,"fitness":94,"stamina":88,"passing":74,"dribbling":76,"value":9000000},
+  {"name":"Xaver Schlager","position":"CM","ovr":81,"potential":83,"age":23,"fitness":72,"stamina":90,"passing":78,"value":22000000},
+  {"name":"Lukas Nmecha","position":"ST","ovr":79,"potential":84,"age":22,"fitness":96,"stamina":86,"pace":82,"shooting":80,"strength":82,"value":17000000},
+  {"name":"Dodi Lukebakio","position":"RW","ovr":78,"potential":82,"age":23,"fitness":88,"stamina":84,"pace":90,"dribbling":81,"value":15000000},
+  {"name":"Max Kruse","position":"CAM","ovr":81,"potential":81,"age":33,"fitness":35,"stamina":55,"pace":58,"passing":86,"dribbling":82,"value":8000000},
+  {"name":"Yannick Gerhardt","position":"CDM","ovr":77,"potential":78,"age":27,"fitness":90,"stamina":85,"passing":77,"defending":76,"value":9000000}
+ ],
+ "opponent":{"name":"Rival FC","formation":"4-3-3","style":"wing_play","players":[{"name":"Fast Winger","position":"RW","pace":91,"height":178},{"name":"Target Striker","position":"ST","pace":74,"height":190}]},
+ "transfer_pool":[
+  {"name":"Young CB","position":"CB","ovr":78,"potential":86,"age":20,"value":18000000,"pace":82,"strength":80,"defending":78},
+  {"name":"Dynamic LB","position":"LB","ovr":80,"potential":84,"age":23,"value":22000000,"pace":88,"defending":78},
+  {"name":"Box-to-box CM","position":"CM","ovr":79,"potential":87,"age":21,"value":24000000,"passing":80,"stamina":88}
+ ],
+ "youth_reports":[
+  {"name":"Academy CB","position":"CB","ovr":58,"potential":88,"age":16,"value":500000},
+  {"name":"Academy ST","position":"ST","ovr":62,"potential":84,"age":17,"value":800000}
+ ]
+}
