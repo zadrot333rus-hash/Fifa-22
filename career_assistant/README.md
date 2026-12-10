@@ -27,7 +27,7 @@ Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots, 
 ### C. Test lineup command generation
 - Inspect `bridge\\schema_report.txt` and the actual rows in Live Editor's Database Editor.
 - Only if you have positively identified an existing active career teamsheet table and its team/player/slot columns, copy `bridge\\live_editor_schema.example.json` to `bridge\\live_editor_schema.json` and replace every placeholder with the exact values from your save. Configure the 11 slot values and managed team ID.
-- In the desktop app, calculate the starting XI, then click **Export Lua lineup command**.
+- In the desktop app, calculate the starting XI, then click **Export Lua lineup command**. Python writes `bridge\\outbox\\lineup_command.json` with player IDs and slots, plus `apply_lineup.lua` which embeds the validated command for the Live Editor Lua Engine.
 - Review `bridge\\outbox\\apply_lineup.lua` before executing it in Lua Engine. It edits only existing matching rows using documented `EditDBTableField`; it refuses to insert rows or continue when a slot is missing.
 - Verify the formation in FIFA before advancing the career. If the diagnostics do not reveal an active career teamsheet table, do not configure this adapter: the standard DB tables may represent squadfile/default data rather than the live career tactical lineup.
 
