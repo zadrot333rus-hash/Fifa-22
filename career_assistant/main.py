@@ -173,7 +173,7 @@ class Assistant(QMainWindow):
  def run_youth(self):
   r=youth_priority(self.data.get("players",[]),self.data.get("youth_reports",[]));self.fill(self.youth_table,r["prospects"],["name","position","ovr","potential","age","value","youth_score"])
   gaps=r["future_positions"];text="Приоритетные позиции на горизонте 3 сезонов:\n"+("\n".join(f"{x['position']}: приоритет {x['priority']}" for x in gaps) or "Критических дефицитов не найдено")
-  text+="\n\nАвтоматическая отправка скаутов и подписание юниоров не выполняются: приложение формирует список для подтверждения в игре."
+  text+="\n\nАвтоматическая отправка скаутов и подписание юниоров пока не реализованы: требуется подтвердить реальные таблицы и поля карьерного сохранения. Никакие UI-макросы или имитация ввода не используются."
   self.youth_notes.setPlainText(text);self.log("Обновлён анализ молодёжной академии.")
  def export_plan(self):
   ps=self.data.get("players",[]);form=self.formation.currentText();lineup=recommend_lineup(ps,form,self.minfit.value())
