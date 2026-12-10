@@ -4,6 +4,13 @@ if not IsInCM() then MessageBox("FIFA22CA","Load Manager Career first."); return
 ReloadDB()
 local tables=GetDBTablesNames()
 local wanted={"playerinjuries","career_playercontract","player_stats","players"}
+local user_team=GetUserTeamID()
+local user_players={}
+for _,link in ipairs(GetDBTableRows("teamplayerlinks")) do
+ local tid=tonumber(link.teamid.value)
+ local pid=tonumber(link.playerid.value)
+ if tid==user_team and pid then user_players[pid]=true end
+end
 local id_fields={"playerid","player_id"}
 local terms={"fitness","stamina","injury","injured","suspension","suspended","yellow","red","ban","morale","sharpness","form"}
 local function contains(t,x) for _,v in ipairs(t) do if v==x then return true end end return false end
@@ -20,7 +27,7 @@ for _,tn in ipairs(tables) do
   for _,row in ipairs(rows) do
    local pid=nil
    for _,key in ipairs(id_fields) do if row[key] then pid=getv(row,key);break end end
-   if pid and #selected>0 then
+   if pid and user_players[tonumber(pid)] and #selected>0 then
     local vals={}
     for _,key in ipairs(selected) do vals[#vals+1]=key.."="..tostring(getv(row,key)) end
     Log("FIFA22CA_STATUS|"..tn.."|playerid="..tostring(pid).."|"..table.concat(vals,";"))
