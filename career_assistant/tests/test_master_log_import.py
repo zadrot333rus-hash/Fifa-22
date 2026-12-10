@@ -49,6 +49,16 @@ class MasterImportTests(unittest.TestCase):
         self.assertEqual(data["youth_reports"][0]["months_in_academy"], 4)
         self.assertEqual(data["youth_reports"][0]["potential"], 85)
 
+    def test_real_saved_report_counts(self):
+        from pathlib import Path
+        report = Path(__file__).resolve().parents[1] / "log_10-12-2026_master"
+        if not report.exists():
+            self.skipTest("Repository diagnostic report is not present in this checkout")
+        data = parse_master_log(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["club"]["name"], "Milan")
+        self.assertEqual(len(data["players"]), 21)
+        self.assertEqual(len(data["youth_reports"]), 9)
+
 
 if __name__ == "__main__":
     unittest.main()
