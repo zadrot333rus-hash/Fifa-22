@@ -1,5 +1,35 @@
 # FIFA 22 Career Assistant
 
-Desktop companion for FIFA 22 Career Mode. The first release is intentionally read-only for live-game integration: it imports structured exports and CSV/JSON snapshots, analyzes squads and opponent data, and generates lineup/scouting recommendations. It does not write arbitrary process memory or perform unverified in-game actions.
+A Windows desktop companion for FIFA 22 Career Mode. It imports career snapshots, evaluates squad depth and player fitness, recommends lineups, ranks transfer targets, and highlights youth prospects.
 
-See the repository root README for setup and safety notes.
+## Quick start
+1. Install 64-bit Python 3.11 or newer.
+2. Run `build.bat` to create an isolated environment, install dependencies, and build the executable.
+3. Launch `dist\\Fifa22CareerAssistant\\Fifa22CareerAssistant.exe`.
+4. Use **Import data** and select a JSON snapshot. A sample is provided in `data/sample_career.json`.
+
+For development:
+```bat
+py -3.11 -m venv .venv
+.venv\\Scripts\\activate
+pip install -r requirements.txt
+python main.py
+```
+
+## Data contract
+The application accepts UTF-8 JSON with a `club` object, `players` array, optional `opponent`, `transfer_pool`, and `youth_reports`. See `data/sample_career.json` for a complete example. CSV imports are supported for player lists.
+
+## Live Editor integration and safety
+This release uses a file-based interchange boundary: import JSON snapshots through the UI and export recommendations to `bridge/outbox`. The bridge does **not** claim that writing a file changes FIFA's live state. No arbitrary process-memory writes, process injection, or fabricated Live Editor Lua API calls are included. A future adapter must target the exact installed Live Editor version and its verified Lua API.
+
+The assistant does not silently sign youth players, send scouts, or change the in-game lineup. It produces recommendations and an exportable action plan; the user confirms actions inside FIFA.
+
+## Features
+- Dashboard: squad overview, average OVR, fitness, injury/suspension flags.
+- Pre-match: opponent profile and fitness-safe lineup recommendation.
+- Transfers: position-gap analysis and ranked targets within budget.
+- Youth: future vacancy planning and youth-report ranking.
+- Logs: timestamped import/analysis events.
+- Settings: data folder and bridge locations.
+
+Potential, contracts, morale, scout assignments and opponent tactical data are available only when present in the imported snapshot.
