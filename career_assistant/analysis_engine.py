@@ -21,7 +21,9 @@ def n(p,k,d=0):
  try:return float(p.get(k,d) if p.get(k) is not None else d)
  except (TypeError,ValueError):return float(d)
 def available(p):return not bool(p.get("injured")) and not bool(p.get("suspended"))
-def fitness(p):return min(n(p,"fitness",100),n(p,"stamina",100))
+def fitness(p):
+ vals=[n(p,k) for k in ("fitness","stamina") if p.get(k) is not None]
+ return min(vals) if vals else 0
 def role_score(p,role):
  w=WEIGHTS.get(role,{})
  return sum(n(p,k,n(p,"ovr",50))*v for k,v in w.items())/sum(w.values()) if w else n(p,"ovr")
@@ -52,7 +54,17 @@ def rank_transfers(targets,gaps,budget,max_age=29):
   out.append({**p,"recommendation_score":round(score,1)})
  return sorted(out,key=lambda p:p["recommendation_score"],reverse=True)
 def youth_priority(players,reports,horizon=3):
- vacancies=[g for g in squad_gaps(players) if g["priority"]>=12];ranked=[]
+ vacancies=[g for g in squad_gaps(players) if g["priority"]>=12]
+ for gap in squad_gaps(players):
+  pos=gap["position"]
+  at_pos=[p for p in players if p.get("position")==pos]
+  senior=max(at_pos,key=lambda p:n(p,"ovr"),default=None)
+  young_cover=[p for p in at_pos if n(p,"age",99)<=23 and n(p,"potential")>=n(p,"ovr")+5]
+  if senior and n(senior,"age")>=30-horizon and not young_cover:
+   if not any(x["position"]==pos for x in vacancies):
+    vacancies.append({**gap,"priority":round(gap["priority"]+6,1),"reason":f"Возрастной риск: {senior.get('name','игрок')}"})
+ vacancies.sort(key=lambda x:x["priority"],reverse=True)
+ ranked=[]
  for p in reports:
   age=n(p,"age",17)
   if age>19:continue
