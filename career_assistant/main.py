@@ -1,0 +1,121 @@
+from __future__ import annotations
+import csv,json,sys,os
+from pathlib import Path
+from datetime import datetime
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,
+ QPushButton,QTabWidget,QTableWidget,QTableWidgetItem,QFileDialog,QMessageBox,QComboBox,
+ QSpinBox,QGroupBox,QFormLayout,QTextEdit,QHeaderView)
+from analysis_engine import recommend_lineup,squad_gaps,rank_transfers,youth_priority,opponent_notes
+ROOT=Path(__file__).resolve().parent
+DATA=ROOT/"data";BRIDGE=ROOT/"bridge"
+DARK="""
+QWidget{background:#11151d;color:#e8edf5;font-family:'Segoe UI';font-size:10pt}
+QMainWindow{background:#0b0f16}
+QTabWidget::pane{border:1px solid #293241;border-radius:8px}
+QTabBar::tab{background:#1a2230;padding:12px 18px;margin:3px;border-radius:6px}
+QTabBar::tab:selected{background:#2764a5;color:white}
+QPushButton{background:#2764a5;border:0;border-radius:6px;padding:9px 14px;font-weight:600}
+QPushButton:hover{background:#347fc9}
+QTableWidget{background:#171e29;gridline-color:#2b3545;border:1px solid #293241}
+QHeaderView::section{background:#202b3b;padding:7px;border:0;font-weight:600}
+QGroupBox{border:1px solid #2b3545;border-radius:8px;margin-top:12px;padding:12px;font-weight:600}
+QTextEdit{background:#171e29;border:1px solid #293241;border-radius:6px;padding:8px}
+QComboBox,QSpinBox{background:#202b3b;padding:7px;border:1px solid #36445a;border-radius:5px}
+"""
+class Assistant(QMainWindow):
+ def __init__(self):
+  super().__init__();self.setWindowTitle("FIFA 22 Career Assistant");self.resize(1240,800)
+  self.data={};self.logs=[];tabs=QTabWidget();self.setCentralWidget(tabs)
+  self.dashboard=QWidget();self.pre=QWidget();self.transfers=QWidget();self.youth=QWidget();self.logtab=QWidget();self.settings=QWidget()
+  for w,n in [(self.dashboard,"Дашборд и состав"),(self.pre,"Предматчевый анализ"),(self.transfers,"Трансферные цели"),(self.youth,"Молодёжная академия"),(self.logtab,"Логи автоматизации"),(self.settings,"Настройки подключения")]:tabs.addTab(w,n)
+  self.build_dashboard();self.build_pre();self.build_transfers();self.build_youth();self.build_logs();self.build_settings()
+  self.load_path(DATA/"sample_career.json")
+ def log(self,msg):
+  s=f"[{datetime.now():%H:%M:%S}] {msg}";self.logs.append(s)
+  if hasattr(self,"log_text"):self.log_text.append(s)
+ def table(self,headers):
+  t=QTableWidget(0,len(headers));t.setHorizontalHeaderLabels(headers);t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);t.setAlternatingRowColors(True);return t
+ def fill(self,t,rows,keys):
+  t.setRowCount(0)
+  for row in rows:
+   i=t.rowCount();t.insertRow(i)
+   for j,k in enumerate(keys):t.setItem(i,j,QTableWidgetItem(str(round(row[k],1) if isinstance(row.get(k),float) else row.get(k,""))))
+ def build_dashboard(self):
+  l=QVBoxLayout(self.dashboard);self.club_title=QLabel("Клуб не загружен");self.club_title.setStyleSheet("font-size:22pt;font-weight:700");l.addWidget(self.club_title)
+  bar=QHBoxLayout();self.kpis=[]
+  for title in ["Игроки","Средний OVR","Средняя форма","Недоступны"]:
+   box=QGroupBox(title);v=QVBoxLayout(box);val=QLabel("—");val.setStyleSheet("font-size:20pt;font-weight:700;color:#64b5f6");v.addWidget(val);bar.addWidget(box);self.kpis.append(val)
+  l.addLayout(bar);self.squad_table=self.table(["Игрок","Позиция","OVR","POT","Возраст","Fitness","Stamina","Статус"]);l.addWidget(self.squad_table)
+  b=QPushButton("Импортировать карьеру");b.clicked.connect(self.import_data);l.addWidget(b)
+  b=QPushButton("Загрузить пример");b.clicked.connect(lambda:self.load_path(DATA/"sample_career.json"));l.addWidget(b)
+ def build_pre(self):
+  l=QVBoxLayout(self.pre);r=QHBoxLayout();self.formation=QComboBox();self.formation.addItems(["4-2-3-1","4-3-3","4-4-2","4-1-2-1-2","3-5-2"])
+  self.minfit=QSpinBox();self.minfit.setRange(0,100);self.minfit.setValue(65)
+  r.addWidget(QLabel("Схема"));r.addWidget(self.formation);r.addWidget(QLabel("Минимальная форма"));r.addWidget(self.minfit)
+  b=QPushButton("Рассчитать состав");b.clicked.connect(self.run_pre);r.addWidget(b);l.addLayout(r)
+  self.pre_table=self.table(["Слот","Игрок","OVR","Fitness","Оценка роли"]);l.addWidget(self.pre_table)
+  self.pre_notes=QTextEdit();self.pre_notes.setReadOnly(True);l.addWidget(self.pre_notes)
+ def build_transfers(self):
+  l=QVBoxLayout(self.transfers);b=QPushButton("Проанализировать позиции и трансферы");b.clicked.connect(self.run_transfers);l.addWidget(b)
+  self.transfer_table=self.table(["Позиция","Глубина","Лучший OVR","Запасной OVR","Приоритет"]);l.addWidget(self.transfer_table)
+  self.target_table=self.table(["Игрок","Позиция","OVR","POT","Возраст","Стоимость","Оценка"]);l.addWidget(self.target_table)
+ def build_youth(self):
+  l=QVBoxLayout(self.youth);b=QPushButton("Оценить будущие потребности и отчёты");b.clicked.connect(self.run_youth);l.addWidget(b)
+  self.youth_table=self.table(["Игрок","Позиция","OVR","POT","Возраст","Стоимость","Потенциал"]);l.addWidget(self.youth_table)
+  self.youth_notes=QTextEdit();self.youth_notes.setReadOnly(True);l.addWidget(self.youth_notes)
+ def build_logs(self):
+  l=QVBoxLayout(self.logtab);self.log_text=QTextEdit();self.log_text.setReadOnly(True);l.addWidget(self.log_text)
+ def build_settings(self):
+  l=QVBoxLayout(self.settings);g=QGroupBox("Папки обмена данными");f=QFormLayout(g)
+  f.addRow("Входящие снимки",QLabel(str(BRIDGE/"inbox")));f.addRow("Экспорт рекомендаций",QLabel(str(BRIDGE/"outbox")));l.addWidget(g)
+  b=QPushButton("Открыть папку входящих файлов");b.clicked.connect(lambda:self.open_folder(BRIDGE/"inbox"));l.addWidget(b)
+  b=QPushButton("Экспортировать план действий");b.clicked.connect(self.export_plan);l.addWidget(b)
+  note=QLabel("JSON-мост для обмена данными. Запись в игру отключена без проверенного API конкретной версии Live Editor.");note.setWordWrap(True);l.addWidget(note);l.addStretch()
+ def open_folder(self,p):
+  p.mkdir(parents=True,exist_ok=True);os.startfile(str(p))
+ def import_data(self):
+  path,_=QFileDialog.getOpenFileName(self,"Импортировать карьеру",str(DATA),"Данные (*.json *.csv)")
+  if path:self.load_path(Path(path))
+ def load_path(self,path):
+  try:
+   if path.suffix.lower()==".json":self.data=json.loads(path.read_text(encoding="utf-8-sig"))
+   elif path.suffix.lower()==".csv":
+    with path.open(encoding="utf-8-sig",newline="") as f:self.data={"club":{"name":"Imported CSV","budget":0},"players":list(csv.DictReader(f))}
+   else:raise ValueError("Поддерживаются JSON и CSV")
+   self.refresh();self.log(f"Загружен файл: {path.name}")
+  except Exception as e:QMessageBox.critical(self,"Ошибка импорта",str(e))
+ def refresh(self):
+  ps=self.data.get("players",[]);self.club_title.setText(f'{self.data.get("club",{}).get("name","Unknown club")} | FIFA 22 Career')
+  avg=sum(float(p.get("ovr",0) or 0) for p in ps)/max(1,len(ps));fit=sum(min(float(p.get("fitness",100) or 0),float(p.get("stamina",100) or 0)) for p in ps)/max(1,len(ps))
+  unavailable=sum(bool(p.get("injured") or p.get("suspended")) for p in ps)
+  for w,v in zip(self.kpis,[len(ps),f"{avg:.1f}",f"{fit:.1f}",unavailable]):w.setText(str(v))
+  rows=[{**p,"status":"Травма" if p.get("injured") else "Дисквалификация" if p.get("suspended") else "Доступен"} for p in ps]
+  self.fill(self.squad_table,rows,["name","position","ovr","potential","age","fitness","stamina","status"])
+ def run_pre(self):
+  r=recommend_lineup(self.data.get("players",[]),self.formation.currentText(),self.minfit.value())
+  rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness"),"score":x["score"]} for x in r["players"]]
+  self.fill(self.pre_table,rows,["slot","name","ovr","fitness","score"]);notes=opponent_notes(self.data.get("opponent",{}))
+  if r["missing_slots"]:notes.append("Не хватает игроков: "+", ".join(r["missing_slots"]))
+  notes.append(f"Исключено из старта из-за травмы/дисквалификации/формы: {len(r['excluded'])}.")
+  self.pre_notes.setPlainText("\n".join(notes));self.log("Выполнен предматчевый расчёт состава.")
+ def run_transfers(self):
+  ps=self.data.get("players",[]);g=squad_gaps(ps,self.formation.currentText());self.fill(self.transfer_table,g,["position","depth","best_ovr","backup_ovr","priority"])
+  budget=float(self.data.get("club",{}).get("budget",0) or 0);targets=rank_transfers(self.data.get("transfer_pool",[]),g,budget)
+  self.fill(self.target_table,targets,["name","position","ovr","potential","age","value","recommendation_score"]);self.log(f"Трансферный анализ: бюджет {budget:,.0f}; кандидатов {len(targets)}.")
+ def run_youth(self):
+  r=youth_priority(self.data.get("players",[]),self.data.get("youth_reports",[]));self.fill(self.youth_table,r["prospects"],["name","position","ovr","potential","age","value","youth_score"])
+  gaps=r["future_positions"];text="Приоритетные позиции на горизонте 3 сезонов:\n"+("\n".join(f"{x['position']}: приоритет {x['priority']}" for x in gaps) or "Критических дефицитов не найдено")
+  text+="\n\nАвтоматическая отправка скаутов и подписание юниоров не выполняются: приложение формирует список для подтверждения в игре."
+  self.youth_notes.setPlainText(text);self.log("Обновлён анализ молодёжной академии.")
+ def export_plan(self):
+  ps=self.data.get("players",[]);form=self.formation.currentText();lineup=recommend_lineup(ps,form,self.minfit.value())
+  plan={"created_at":datetime.now().isoformat(),"club":self.data.get("club",{}).get("name"),"recommended_formation":form,
+   "lineup":[{"slot":x["slot"],"name":x["player"].get("name")} for x in lineup["players"]],
+   "missing_slots":lineup["missing_slots"],"position_gaps":squad_gaps(ps,form),"note":"Recommendation only; no in-game action was executed."}
+  target=BRIDGE/"outbox"/"recommendation_plan.json";target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
+  self.log(f"План экспортирован: {target}");QMessageBox.information(self,"Экспорт",f"Файл сохранён:\n{target}")
+def main():
+ app=QApplication(sys.argv);app.setStyleSheet(DARK);app.setFont(QFont("Segoe UI",10));w=Assistant();w.show();sys.exit(app.exec())
+if __name__=="__main__":main()
