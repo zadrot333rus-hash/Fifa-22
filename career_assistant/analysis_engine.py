@@ -49,7 +49,7 @@ def squad_gaps(players,formation="4-2-3-1"):
 def rank_transfers(targets,gaps,budget,max_age=29):
  need={g["position"]:g["priority"] for g in gaps};out=[]
  for p in targets:
-  if n(p,"value")>budget or n(p,"age",99)>max_age:continue
+  if (budget is not None and n(p,"value")>budget) or n(p,"age",99)>max_age:continue
   score=need.get(p.get("position",""),0)*.55+n(p,"ovr")*.35+max(0,n(p,"potential")-n(p,"ovr"))*.8-max(0,n(p,"age")-24)*.7
   out.append({**p,"recommendation_score":round(score,1)})
  return sorted(out,key=lambda p:p["recommendation_score"],reverse=True)
