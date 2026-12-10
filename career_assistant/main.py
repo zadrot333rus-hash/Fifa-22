@@ -133,8 +133,8 @@ class Assistant(QMainWindow):
        key,value=pair.split("=",1);low=key.lower()
        try: parsed=float(value)
        except ValueError: parsed=value
-       if "fitness" in low:player["fitness"]=parsed
-       elif "stamina" in low:player["stamina"]=parsed
+       if "fitness" in low and tail[0]!="players":player["fitness"]=parsed
+       elif "stamina" in low:player["stamina_attribute"]=parsed
        elif "morale" in low:player["morale"]=parsed
        elif "sharpness" in low:player["sharpness"]=parsed
        elif "injur" in low:player["injured"]=str(value).lower() not in ("0","false","none","")
