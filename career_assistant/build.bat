@@ -41,10 +41,7 @@ echo [4/4] Building executable...
 python -m PyInstaller --noconfirm --clean --windowed --onedir ^
   --name Fifa22CareerAssistant ^
   --collect-all PySide6 ^
-  --collect-all pyautogui ^
-  --collect-all pygetwindow ^
   --collect-all pymem ^
-  --hidden-import pynput.keyboard._win32 ^
   main.py
 if errorlevel 1 goto failed
 
