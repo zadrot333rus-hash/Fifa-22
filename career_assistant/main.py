@@ -178,8 +178,8 @@ class Assistant(QMainWindow):
   QMessageBox.information(self,"Проверка адресов памяти",json.dumps(result,ensure_ascii=False,indent=2))
  def run_transfers(self):
   ps=self.data.get("players",[]);g=squad_gaps(ps,self.formation.currentText());self.fill(self.transfer_table,g,["position","depth","best_ovr","backup_ovr","priority"])
-  budget=float(self.data.get("club",{}).get("budget",0) or 0);targets=rank_transfers(self.data.get("transfer_pool",[]),g,budget)
-  self.fill(self.target_table,targets,["name","position","ovr","potential","age","value","recommendation_score"]);self.log(f"Трансферный анализ: бюджет {budget:,.0f}; кандидатов {len(targets)}.")
+  budget=self.data.get("club",{}).get("budget");budget=float(budget) if budget is not None else None;targets=rank_transfers(self.data.get("transfer_pool",[]),g,budget)
+  self.fill(self.target_table,targets,["name","position","ovr","potential","age","value","recommendation_score"]);self.log(f"Трансферный анализ: бюджет {budget:,.0f}" if budget is not None else "Трансферный анализ: бюджет неизвестен, ограничение по цене не применялось.") ; self.log(f"Кандидатов: {len(targets)}.")
  def run_youth(self):
   r=youth_priority(self.data.get("players",[]),self.data.get("youth_reports",[]));self.fill(self.youth_table,r["prospects"],["name","position","ovr","potential","age","value","youth_score"])
   gaps=r["future_positions"];text="Приоритетные позиции на горизонте 3 сезонов:\n"+("\n".join(f"{x['position']}: приоритет {x['priority']}" for x in gaps) or "Критических дефицитов не найдено")
