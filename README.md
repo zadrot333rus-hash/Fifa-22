@@ -1,10 +1,12 @@
 # FIFA 22 Career Assistant
 
-A separate desktop assistant project lives in [career_assistant/](career_assistant/).
+The desktop career assistant is maintained in [`career_assistant/`](career_assistant/).
 
-## Build on Windows
-Open `career_assistant` and run `build.bat`. The script creates a Python virtual environment, installs requirements and builds the Windows application with PyInstaller.
+- Windows setup and build: [career_assistant/README.md](career_assistant/README.md)
+- Live Editor read-only exporters and diagnostics: [career_assistant/lua/](career_assistant/lua/)
+- Guarded lineup command bridge: [career_assistant/live_bridge.py](career_assistant/live_bridge.py)
+- F8 youth-academy macro: [career_assistant/youth_automation.py](career_assistant/youth_automation.py)
 
-Read [career_assistant/README.md](career_assistant/README.md) for setup, JSON schema, feature list and Live Editor integration boundaries.
+Run `career_assistant/build.bat` on Windows with Python 3.11 x64. The build script runs tests and packages the desktop application.
 
-**Current scope:** data import, squad/fitness analysis, lineup recommendations, transfer shortlist ranking, youth prospect ranking and JSON plan export. It does not perform unverified memory writes or claim that JSON export directly changes the game.
+**Safety boundary:** Live Editor DB mappings must be confirmed against the current career's actual table schema before applying a lineup patch. Fitness values are never inferred from the player's base Stamina attribute. Unknown injury, suspension, youth-scout or teamsheet structures are not written blindly.
