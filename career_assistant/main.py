@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBo
  QPushButton,QTabWidget,QTableWidget,QTableWidgetItem,QFileDialog,QMessageBox,QComboBox,
  QSpinBox,QGroupBox,QFormLayout,QTextEdit,QHeaderView)
 from analysis_engine import recommend_lineup,squad_gaps,rank_transfers,youth_priority,opponent_notes
-from live_bridge import export_lineup_command
+from live_bridge import export_lineup_command,apply_rotation_fallback,save_rotation_snapshot
 from memory_diagnostics import inspect_process
 from youth_automation import YouthMacro
 from hotkey_service import HotkeyService
@@ -121,6 +121,11 @@ class Assistant(QMainWindow):
     if sorted(chunks)!=expected:raise ValueError("Экспорт Live Editor неполный: отсутствуют части JSON")
     self.data=json.loads("".join(chunks[i] for i in expected))
    else:raise ValueError("Поддерживаются JSON, CSV и LOG/TXT из Live Editor")
+   self.data["players"]=apply_rotation_fallback(self.data.get("players",[]))
+   if any(float(p.get("minutes_played",0) or 0)>0 for p in self.data.get("players",[])):
+    hist=save_rotation_snapshot(self.data.get("players",[]),self.data.get("current_date"))
+    self.log(f"Обновлена локальная история ротации: {hist}")
+    self.data["players"]=apply_rotation_fallback(self.data.get("players",[]))
    self.refresh();self.log(f"Загружен файл: {path.name}")
   except Exception as e:QMessageBox.critical(self,"Ошибка импорта",str(e))
  def refresh(self):
@@ -137,7 +142,7 @@ class Assistant(QMainWindow):
   rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness"),"score":x["score"]} for x in r["players"]]
   self.last_lineup=r["players"]
   self.fill(self.pre_table,rows,["slot","name","ovr","fitness","score"]);notes=opponent_notes(self.data.get("opponent",{}))
-  if any(p.get("fitness") is None and p.get("stamina") is None for p in self.data.get("players",[])):notes.append("В данных нет Fitness/Stamina для части игроков: они исключены из старта до получения показателей физической готовности.")
+  if any(p.get("fitness") is None and p.get("stamina") is None for p in self.data.get("players",[])):notes.append("Часть значений физподготовки оценена локальной ротацией (не является реальным показателем FIFA). Без фактического значения такой игрок не получает подтверждённую пригодность.")
   if r["missing_slots"]:notes.append("Не хватает игроков: "+", ".join(r["missing_slots"]))
   notes.append(f"Исключено из старта из-за травмы/дисквалификации/формы: {len(r['excluded'])}.")
   self.pre_notes.setPlainText("\n".join(notes));self.log("Выполнен предматчевый расчёт состава.")
