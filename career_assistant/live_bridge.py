@@ -86,7 +86,9 @@ def save_rotation_snapshot(players,match_date=None):
     p=BRIDGE/"rotation_history.json"
     try: data=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"players":{}}
     except Exception: data={"players":{}}
-    stamp=match_date or datetime.now().isoformat()
+    stamp=str(match_date or datetime.now().date().isoformat())
+    if data.get("last_update")==stamp:
+        return p
     for player in players:
         pid=str(player.get("playerid") or player.get("name"))
         if pid=="None": continue
@@ -97,6 +99,7 @@ def save_rotation_snapshot(players,match_date=None):
             entry["last_played"]=stamp;entry["matches"]+=1
         else:
             entry["estimated_fitness"]=min(100,entry["estimated_fitness"]+8)
+    data["last_update"]=stamp
     p.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     return p
 
