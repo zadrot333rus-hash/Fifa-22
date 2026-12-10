@@ -41,3 +41,15 @@ class BridgeTests(unittest.TestCase):
   from analysis_engine import fitness
   p={"estimated_fitness":73}
   self.assertEqual(fitness(p),73)
+ def test_rotation_estimate_not_blocked_by_stamina_attribute(self):
+  import tempfile,json
+  from pathlib import Path
+  import live_bridge
+  old=live_bridge.BRIDGE
+  with tempfile.TemporaryDirectory() as d:
+   live_bridge.BRIDGE=Path(d)
+   (Path(d)/"rotation_history.json").write_text(json.dumps({"players":{"10":{"estimated_fitness":68}}}))
+   players=[{"playerid":10,"stamina":91}]
+   live_bridge.apply_rotation_fallback(players)
+   self.assertEqual(players[0]["estimated_fitness"],68)
+  live_bridge.BRIDGE=old
