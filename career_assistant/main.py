@@ -2,12 +2,16 @@ from __future__ import annotations
 import csv,json,sys,os
 from pathlib import Path
 from datetime import datetime
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QObject, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QLabel,
  QPushButton,QTabWidget,QTableWidget,QTableWidgetItem,QFileDialog,QMessageBox,QComboBox,
  QSpinBox,QGroupBox,QFormLayout,QTextEdit,QHeaderView)
 from analysis_engine import recommend_lineup,squad_gaps,rank_transfers,youth_priority,opponent_notes
+from live_bridge import export_lineup_command
+from memory_diagnostics import inspect_process
+from youth_automation import YouthMacro
+from hotkey_service import HotkeyService
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/"data";BRIDGE=ROOT/"bridge"
 DARK="""
@@ -24,10 +28,15 @@ QGroupBox{border:1px solid #2b3545;border-radius:8px;margin-top:12px;padding:12p
 QTextEdit{background:#171e29;border:1px solid #293241;border-radius:6px;padding:8px}
 QComboBox,QSpinBox{background:#202b3b;padding:7px;border:1px solid #36445a;border-radius:5px}
 """
+class HotkeyRelay(QObject):
+ triggered=Signal()
 class Assistant(QMainWindow):
  def __init__(self):
   super().__init__();self.setWindowTitle("FIFA 22 Career Assistant");self.resize(1240,800)
-  self.data={};self.logs=[];tabs=QTabWidget();self.setCentralWidget(tabs)
+  self.data={};self.logs=[];self.last_lineup=None
+  self.hotkey_relay=HotkeyRelay();self.hotkey_relay.triggered.connect(self.run_armed_youth_macro)
+  self.hotkey_service=None
+  tabs=QTabWidget();self.setCentralWidget(tabs)
   self.dashboard=QWidget();self.pre=QWidget();self.transfers=QWidget();self.youth=QWidget();self.logtab=QWidget();self.settings=QWidget()
   for w,n in [(self.dashboard,"Дашборд и состав"),(self.pre,"Предматчевый анализ"),(self.transfers,"Трансферные цели"),(self.youth,"Молодёжная академия"),(self.logtab,"Логи автоматизации"),(self.settings,"Настройки подключения")]:tabs.addTab(w,n)
   self.build_dashboard();self.build_pre();self.build_transfers();self.build_youth();self.build_logs();self.build_settings()
@@ -57,6 +66,7 @@ class Assistant(QMainWindow):
   b=QPushButton("Рассчитать состав");b.clicked.connect(self.run_pre);r.addWidget(b);l.addLayout(r)
   self.pre_table=self.table(["Слот","Игрок","OVR","Fitness","Оценка роли"]);l.addWidget(self.pre_table)
   self.pre_notes=QTextEdit();self.pre_notes.setReadOnly(True);l.addWidget(self.pre_notes)
+  b=QPushButton("Экспортировать Lua-команду для состава");b.clicked.connect(self.export_lineup_lua);l.addWidget(b)
  def build_transfers(self):
   l=QVBoxLayout(self.transfers);b=QPushButton("Проанализировать позиции и трансферы");b.clicked.connect(self.run_transfers);l.addWidget(b)
   self.transfer_table=self.table(["Позиция","Глубина","Лучший OVR","Запасной OVR","Приоритет"]);l.addWidget(self.transfer_table)
@@ -72,7 +82,20 @@ class Assistant(QMainWindow):
   f.addRow("Входящие снимки",QLabel(str(BRIDGE/"inbox")));f.addRow("Экспорт рекомендаций",QLabel(str(BRIDGE/"outbox")));l.addWidget(g)
   b=QPushButton("Открыть папку входящих файлов");b.clicked.connect(lambda:self.open_folder(BRIDGE/"inbox"));l.addWidget(b)
   b=QPushButton("Экспортировать план действий");b.clicked.connect(self.export_plan);l.addWidget(b)
-  note=QLabel("JSON-мост для обмена данными. Запись в игру отключена без проверенного API конкретной версии Live Editor.");note.setWordWrap(True);l.addWidget(note);l.addStretch()
+  g2=QGroupBox("Live Editor и физическая готовность");f2=QFormLayout(g2)
+  self.memory_status=QLabel("Не проверено")
+  f2.addRow("Диагностика FIFA22.exe",self.memory_status)
+  b=QPushButton("Калибровать / проверить адреса памяти");b.clicked.connect(self.check_memory);f2.addRow(b)
+  b=QPushButton("Открыть папку Lua-скриптов");b.clicked.connect(lambda:self.open_folder(ROOT/"lua"));f2.addRow(b)
+  b=QPushButton("Открыть папку Lua-отчётов");b.clicked.connect(lambda:self.open_folder(BRIDGE));f2.addRow(b)
+  l.addWidget(g2)
+  g3=QGroupBox("Молодёжная академия — макрос F8");f3=QFormLayout(g3)
+  self.youth_action=QComboBox();self.youth_action.addItem("Отправить скаута","send_scout");self.youth_action.addItem("Подписать выбранного юниора","sign_youth_candidate")
+  f3.addRow("Действие по F8",self.youth_action)
+  b=QPushButton("Создать / открыть конфигурацию координат");b.clicked.connect(self.open_youth_config);f3.addRow(b)
+  b=QPushButton("Включить / выключить горячую клавишу F8");b.clicked.connect(self.toggle_hotkey);f3.addRow(b)
+  l.addWidget(g3)
+  note=QLabel("Lua DB-запись разрешается только после диагностики реальной схемы и настройки полей. Макросы требуют калибровки координат и подтверждения каждого клика.");note.setWordWrap(True);l.addWidget(note);l.addStretch()
  def open_folder(self,p):
   p.mkdir(parents=True,exist_ok=True);os.startfile(str(p))
  def import_data(self):
@@ -112,11 +135,50 @@ class Assistant(QMainWindow):
  def run_pre(self):
   r=recommend_lineup(self.data.get("players",[]),self.formation.currentText(),self.minfit.value())
   rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness"),"score":x["score"]} for x in r["players"]]
+  self.last_lineup=r["players"]
   self.fill(self.pre_table,rows,["slot","name","ovr","fitness","score"]);notes=opponent_notes(self.data.get("opponent",{}))
   if any(p.get("fitness") is None and p.get("stamina") is None for p in self.data.get("players",[])):notes.append("В данных нет Fitness/Stamina для части игроков: они исключены из старта до получения показателей физической готовности.")
   if r["missing_slots"]:notes.append("Не хватает игроков: "+", ".join(r["missing_slots"]))
   notes.append(f"Исключено из старта из-за травмы/дисквалификации/формы: {len(r['excluded'])}.")
   self.pre_notes.setPlainText("\n".join(notes));self.log("Выполнен предматчевый расчёт состава.")
+ def export_lineup_lua(self):
+  if not self.last_lineup:self.run_pre()
+  try:
+   path=export_lineup_command(self.last_lineup or [],self.formation.currentText(),self.data.get("club",{}).get("team_id"))
+   self.log(f"Сформирована проверяемая Lua-команда: {path}")
+   QMessageBox.information(self,"Lua-команда",f"Создан файл:\\n{path}\\n\\nСначала проверьте live_editor_schema.json и резервную копию карьеры. Затем вручную выполните файл через Lua Engine.")
+  except Exception as e:QMessageBox.warning(self,"Состав не экспортирован",str(e))
+ def check_memory(self):
+  result=inspect_process();self.memory_status.setText("Процесс найден" if result.get("process_found") else "Нет подключения")
+  self.log("Проверка памяти: "+result.get("reason",""))
+  QMessageBox.information(self,"Проверка адресов памяти",json.dumps(result,ensure_ascii=False,indent=2))
+ def open_youth_config(self):
+  try:
+   YouthMacro()
+   os.startfile(str(BRIDGE/"youth_macro_config.json"))
+   self.log("Открыта конфигурация макроса молодёжной академии.")
+  except Exception as e:QMessageBox.warning(self,"Макрос молодёжки",str(e))
+ def toggle_hotkey(self):
+  if self.hotkey_service:
+   self.hotkey_service.stop();self.hotkey_service=None
+   self.log("Глобальная клавиша F8 отключена.")
+   QMessageBox.information(self,"F8","Горячая клавиша отключена.");return
+  try:
+   self.hotkey_service=HotkeyService(lambda:self.hotkey_relay.triggered.emit(),"F8")
+   self.hotkey_service.start()
+   self.log("Глобальная клавиша F8 включена.")
+   QMessageBox.information(self,"F8","F8 включена. Сначала откройте нужное меню FIFA 22 и убедитесь, что игра активна.")
+  except Exception as e:self.hotkey_service=None;QMessageBox.warning(self,"F8",str(e))
+ def run_armed_youth_macro(self):
+  try:
+   action=self.youth_action.currentData();macro=YouthMacro()
+   ok=macro.run_action(action,lambda msg:QMessageBox.question(self,"Подтверждение макроса",msg,QMessageBox.Yes|QMessageBox.No)==QMessageBox.Yes)
+   self.log(f"Макрос {action}: {'выполнен' if ok else 'отменён'}")
+  except Exception as e:
+   self.log("Макрос остановлен: "+str(e));QMessageBox.warning(self,"Макрос молодёжки",str(e))
+ def closeEvent(self,event):
+  if self.hotkey_service:self.hotkey_service.stop()
+  event.accept()
  def run_transfers(self):
   ps=self.data.get("players",[]);g=squad_gaps(ps,self.formation.currentText());self.fill(self.transfer_table,g,["position","depth","best_ovr","backup_ovr","priority"])
   budget=float(self.data.get("club",{}).get("budget",0) or 0);targets=rank_transfers(self.data.get("transfer_pool",[]),g,budget)
