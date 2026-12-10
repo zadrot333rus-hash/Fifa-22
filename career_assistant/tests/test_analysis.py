@@ -6,7 +6,7 @@ class Tests(unittest.TestCase):
   names=[x["player"]["name"] for x in recommend_lineup(ps)["players"]]
   self.assertNotIn("Tired",names);self.assertNotIn("Injured",names)
  def test_missing_fitness_is_not_selected(self):
-  ps=[{"name":"NoFitness","position":"GK","ovr":90}]
+  ps=[{"name":"NoFitness","position":"GK","ovr":90},{"name":"StaminaAttributeOnly","position":"GK","ovr":91,"stamina":99}]
   self.assertEqual(recommend_lineup(ps)["players"],[])
  def test_budget(self):
   g=[{"position":"ST","priority":20}];t=[{"name":"Cheap","position":"ST","ovr":70,"potential":80,"age":20,"value":10},{"name":"Costly","position":"ST","ovr":90,"potential":90,"age":20,"value":1000}]
