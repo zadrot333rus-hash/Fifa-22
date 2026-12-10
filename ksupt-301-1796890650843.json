@@ -1,0 +1,177 @@
+[
+  {
+    "type": "click",
+    "t": 3041,
+    "step": 1,
+    "tag": "div",
+    "id": "extfilterform-1185-targetEl",
+    "text": "Дата с:*\n\t\n\t\nТС:\n\t\n\t\nДата по:*\n\t\n\t\nОтфильтровать"
+  },
+  {
+    "type": "click",
+    "t": 4049,
+    "step": 1,
+    "tag": "div",
+    "id": "ext-gen1468",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 4617,
+    "step": 1,
+    "tag": "input",
+    "id": "jofl-jsNode-1187-inputEl",
+    "text": ""
+  },
+  {
+    "type": "change",
+    "t": 5946,
+    "step": 1,
+    "name": "f_tr_id",
+    "value": "461152"
+  },
+  {
+    "type": "click",
+    "t": 6017,
+    "step": 1,
+    "tag": "div",
+    "id": null,
+    "text": "461152"
+  },
+  {
+    "type": "click",
+    "t": 7017,
+    "step": 1,
+    "tag": "div",
+    "id": "ext-gen1469",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 8537,
+    "step": 2,
+    "tag": "a",
+    "id": null,
+    "text": "9"
+  },
+  {
+    "type": "click",
+    "t": 9849,
+    "step": 2,
+    "tag": "div",
+    "id": "ext-gen1469",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 10729,
+    "step": 2,
+    "tag": "a",
+    "id": null,
+    "text": "8"
+  },
+  {
+    "type": "click",
+    "t": 11689,
+    "step": 2,
+    "tag": "div",
+    "id": "ext-gen1463",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 12993,
+    "step": 2,
+    "tag": "a",
+    "id": null,
+    "text": "7"
+  },
+  {
+    "type": "click",
+    "t": 14585,
+    "step": 3,
+    "tag": "span",
+    "id": "button-1190-btnIconEl",
+    "text": ""
+  },
+  {
+    "type": "xhr",
+    "t": 14587,
+    "step": 3,
+    "method": "POST",
+    "url": "https://ksupt.sldv.mosgortrans.com/rest/jofl.getRows.aws",
+    "requestBody": {
+      "format": "urlencoded",
+      "data": {
+        "m": "mnt.traffic4track",
+        "attr": "{\"f_bgn_DT\":\"2026-12-07 00:00:00.0\",\"f_tr_id\":\"135863\",\"f_end_DT\":\"2026-12-07 23:59:59.0\"}"
+      }
+    },
+    "status": 200,
+    "responseBody": "[Массив: 5930 шт., первый: {\"packet_id\":8676285866000402000,\"tr_id\":135863,\"event_time\":\"2026-12-07 01:01:29.000\",\"receive_time\":\"2026-12-07 01:02:59.442\",\"is_hist_data\":true,\"speed\":0,\"is_voice_call\":false,\"lon\":0,\"lat\":0,\"is_sos\":false,\"location_valid\":false}]"
+  },
+  {
+    "type": "click",
+    "t": 20273,
+    "step": 4,
+    "tag": "div",
+    "id": "ext-gen1469",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 21545,
+    "step": 4,
+    "tag": "td",
+    "id": "ext-gen3219",
+    "text": "10\nСейчас"
+  },
+  {
+    "type": "click",
+    "t": 22617,
+    "step": 4,
+    "tag": "a",
+    "id": null,
+    "text": "9"
+  },
+  {
+    "type": "click",
+    "t": 23481,
+    "step": 4,
+    "tag": "div",
+    "id": "ext-gen1463",
+    "text": ""
+  },
+  {
+    "type": "click",
+    "t": 24521,
+    "step": 4,
+    "tag": "a",
+    "id": null,
+    "text": "8"
+  },
+  {
+    "type": "click",
+    "t": 25281,
+    "step": 4,
+    "tag": "span",
+    "id": "button-1190-btnIconEl",
+    "text": ""
+  },
+  {
+    "type": "xhr",
+    "t": 25283,
+    "step": 4,
+    "method": "POST",
+    "url": "https://ksupt.sldv.mosgortrans.com/rest/jofl.getRows.aws",
+    "requestBody": {
+      "format": "urlencoded",
+      "data": {
+        "m": "mnt.traffic4track",
+        "attr": "{\"f_bgn_DT\":\"2026-12-08 00:00:00.0\",\"f_tr_id\":\"135863\",\"f_end_DT\":\"2026-12-08 23:59:59.0\"}"
+      }
+    },
+    "status": 200,
+    "responseBody": "[Массив: 5328 шт., первый: {\"packet_id\":8676285866047427000,\"tr_id\":135863,\"event_time\":\"2026-12-08 00:46:46.000\",\"receive_time\":\"2026-12-08 00:48:14.453\",\"is_hist_data\":true,\"speed\":0,\"is_voice_call\":false,\"lon\":0,\"lat\":0,\"is_sos\":false,\"location_valid\":false}]"
+  }
+]
