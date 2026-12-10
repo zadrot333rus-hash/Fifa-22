@@ -19,6 +19,12 @@ def load_schema():
     required=("table","team_field","player_field","slot_field","team_id","slot_values")
     missing=[k for k in required if k not in data]
     if missing: raise ValueError("Missing schema keys: "+", ".join(missing))
+    if any("REPLACE" in str(v).upper() for v in [data["table"],data["team_field"],data["player_field"],data["slot_field"]]):
+        raise ValueError("Schema still contains REPLACE placeholders.")
+    if not isinstance(data["slot_values"],dict) or len(data["slot_values"])<11:
+        raise ValueError("Configure at least 11 exact slot values from the Live Editor table.")
+    if any("REPLACE" in str(v).upper() for v in data["slot_values"].values()):
+        raise ValueError("One or more slot_values still contain REPLACE placeholders.")
     return data
 
 def lua_quote(value):
