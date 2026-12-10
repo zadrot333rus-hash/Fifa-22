@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBo
 from analysis_engine import recommend_lineup,squad_gaps,rank_transfers,youth_priority,opponent_notes
 from live_bridge import export_lineup_command,apply_rotation_fallback,save_rotation_snapshot
 from memory_diagnostics import inspect_process
+from master_log_import import is_master_log, parse_master_log
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/"data";BRIDGE=ROOT/"bridge"
 DARK="""
@@ -50,7 +51,7 @@ class Assistant(QMainWindow):
   bar=QHBoxLayout();self.kpis=[]
   for title in ["Игроки","Средний OVR","Форма (вкл. оценку)","Недоступны"]:
    box=QGroupBox(title);v=QVBoxLayout(box);val=QLabel("—");val.setStyleSheet("font-size:20pt;font-weight:700;color:#64b5f6");v.addWidget(val);bar.addWidget(box);self.kpis.append(val)
-  l.addLayout(bar);self.squad_table=self.table(["Игрок","Позиция","OVR","POT","Возраст","Fitness","Stamina","Статус"]);l.addWidget(self.squad_table)
+  l.addLayout(bar);self.squad_table=self.table(["Игрок","№","Позиция","OVR","POT","Возраст","Fitness","Stamina","Статус"]);l.addWidget(self.squad_table)
   b=QPushButton("Импортировать карьеру");b.clicked.connect(self.import_data);l.addWidget(b)
   b=QPushButton("Загрузить пример");b.clicked.connect(lambda:self.load_path(DATA/"sample_career.json"));l.addWidget(b)
  def build_pre(self):
@@ -95,7 +96,16 @@ class Assistant(QMainWindow):
    elif path.suffix.lower()==".csv":
     with path.open(encoding="utf-8-sig",newline="") as f:self.data={"club":{"name":"Imported CSV","budget":0},"players":list(csv.DictReader(f))}
    elif path.suffix.lower() in (".log",".txt"):
-    lines=path.read_text(encoding="utf-8-sig",errors="replace").splitlines()
+    raw_text=path.read_text(encoding="utf-8-sig",errors="replace")
+    if is_master_log(raw_text):
+     self.data=parse_master_log(raw_text)
+     self.data["players"]=apply_rotation_fallback(self.data.get("players",[]))
+     self.refresh()
+     diag=self.data.get("master_diagnostic",{})
+     self.log(f"Импортирован MASTER-отчёт: {len(self.data['players'])} игроков, академия: {len(self.data.get('youth_reports',[]))}.")
+     for warning in diag.get("warnings",[]): self.log("Предупреждение: "+warning)
+     return
+    lines=raw_text.splitlines()
     chunks={}
     for line in lines:
      marker="FIFA22CA_JSON_PART|"
@@ -144,7 +154,7 @@ class Assistant(QMainWindow):
   unavailable=sum(bool(p.get("injured") or p.get("suspended")) for p in ps)
   for w,v in zip(self.kpis,[len(ps),f"{avg:.1f}" if avg is not None else "Н/Д",f"{fit:.1f}" if fit is not None else "Н/Д",unavailable]):w.setText(str(v))
   rows=[{**p,"fitness_display":p.get("fitness",p.get("estimated_fitness","Н/Д")),"status":"Травма" if p.get("injured") else "Дисквалификация" if p.get("suspended") else "Оценка ротации" if p.get("estimated_fitness") is not None and p.get("fitness") is None else "Доступен"} for p in ps]
-  self.fill(self.squad_table,rows,["name","position","ovr","potential","age","fitness_display","stamina","status"])
+  self.fill(self.squad_table,rows,["name","shirt_number","position","ovr","potential","age","fitness_display","stamina","status"])
  def run_pre(self):
   r=recommend_lineup(self.data.get("players",[]),self.formation.currentText(),self.minfit.value())
   rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness",x["player"].get("estimated_fitness","Н/Д")),"score":x["score"]} for x in r["players"]]
