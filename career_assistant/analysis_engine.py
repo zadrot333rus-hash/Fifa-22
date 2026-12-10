@@ -22,7 +22,7 @@ def n(p,k,d=0):
  except (TypeError,ValueError):return float(d)
 def available(p):return not bool(p.get("injured")) and not bool(p.get("suspended"))
 def fitness(p):
- vals=[n(p,k) for k in ("fitness","stamina") if p.get(k) is not None]
+ vals=[n(p,k) for k in ("fitness","stamina","estimated_fitness") if p.get(k) is not None]
  return min(vals) if vals else 0
 def role_score(p,role):
  w=WEIGHTS.get(role,{})
