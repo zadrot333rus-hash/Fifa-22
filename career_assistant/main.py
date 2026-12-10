@@ -102,15 +102,18 @@ class Assistant(QMainWindow):
   except Exception as e:QMessageBox.critical(self,"Ошибка импорта",str(e))
  def refresh(self):
   ps=self.data.get("players",[]);self.club_title.setText(f'{self.data.get("club",{}).get("name","Unknown club")} | FIFA 22 Career')
-  avg=sum(float(p.get("ovr",0) or 0) for p in ps)/max(1,len(ps));fit=sum(min(float(p.get("fitness",100) or 0),float(p.get("stamina",100) or 0)) for p in ps)/max(1,len(ps))
+  ovrs=[float(p["ovr"]) for p in ps if p.get("ovr") is not None]
+  forms=[min(float(p[k]) for k in ("fitness","stamina") if p.get(k) is not None) for p in ps if p.get("fitness") is not None or p.get("stamina") is not None]
+  avg=sum(ovrs)/len(ovrs) if ovrs else None;fit=sum(forms)/len(forms) if forms else None
   unavailable=sum(bool(p.get("injured") or p.get("suspended")) for p in ps)
-  for w,v in zip(self.kpis,[len(ps),f"{avg:.1f}",f"{fit:.1f}",unavailable]):w.setText(str(v))
+  for w,v in zip(self.kpis,[len(ps),f"{avg:.1f}" if avg is not None else "Н/Д",f"{fit:.1f}" if fit is not None else "Н/Д",unavailable]):w.setText(str(v))
   rows=[{**p,"status":"Травма" if p.get("injured") else "Дисквалификация" if p.get("suspended") else "Доступен"} for p in ps]
   self.fill(self.squad_table,rows,["name","position","ovr","potential","age","fitness","stamina","status"])
  def run_pre(self):
   r=recommend_lineup(self.data.get("players",[]),self.formation.currentText(),self.minfit.value())
   rows=[{"slot":x["slot"],"name":x["player"].get("name"),"ovr":x["player"].get("ovr"),"fitness":x["player"].get("fitness"),"score":x["score"]} for x in r["players"]]
   self.fill(self.pre_table,rows,["slot","name","ovr","fitness","score"]);notes=opponent_notes(self.data.get("opponent",{}))
+  if any(p.get("fitness") is None and p.get("stamina") is None for p in self.data.get("players",[])):notes.append("В данных нет Fitness/Stamina для части игроков: они исключены из старта до получения показателей физической готовности.")
   if r["missing_slots"]:notes.append("Не хватает игроков: "+", ".join(r["missing_slots"]))
   notes.append(f"Исключено из старта из-за травмы/дисквалификации/формы: {len(r['excluded'])}.")
   self.pre_notes.setPlainText("\n".join(notes));self.log("Выполнен предматчевый расчёт состава.")
