@@ -34,6 +34,7 @@ def export_lineup_command(lineup,formation,team_id=None):
     """Create a Lua script that edits only explicitly mapped rows and fields."""
     schema=load_schema()
     team_id=team_id if team_id is not None else schema["team_id"]
+    if int(team_id)<=0: raise ValueError("A valid positive managed-club team_id is required.")
     selected=[]
     counts={}
     for item in lineup:
@@ -123,10 +124,10 @@ def load_rotation_estimates():
     except Exception: return {}
 
 def apply_rotation_fallback(players):
-    """Apply only local estimates where no real fitness/stamina value exists."""
+    """Apply only local estimates where no current match-fitness value exists."""
     history=load_rotation_estimates()
     for player in players:
-        if player.get("fitness") is not None or player.get("stamina") is not None: continue
+        if player.get("fitness") is not None: continue
         key=str(player.get("playerid") or player.get("name"))
         if key in history:
             player["estimated_fitness"]=history[key].get("estimated_fitness")
