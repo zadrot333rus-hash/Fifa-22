@@ -33,6 +33,12 @@ class YouthMacro:
             if not isinstance(point,list) or len(point)!=2: raise ValueError("Each click must be [x,y].")
             if not confirm(f"{action}: step {index}/{len(points)} at {point}. Is the expected FIFA menu visible?"):
                 return False
-            if not self.active_game(): raise RuntimeError("FIFA 22 lost foreground focus; macro stopped.")
+            window=self.active_game()
+            if not window: raise RuntimeError("FIFA 22 lost foreground focus; macro stopped.")
+            if window.isMinimized: window.restore()
+            try: window.activate()
+            except Exception: pass
+            time.sleep(0.35)
+            if not self.active_game(): raise RuntimeError("Could not return focus to FIFA 22; macro stopped.")
             self.pg.click(int(point[0]),int(point[1]));time.sleep(float(self.config.get("delay_seconds",0.6)))
         return True
