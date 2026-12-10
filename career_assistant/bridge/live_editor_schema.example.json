@@ -1,0 +1,20 @@
+{
+  "table": "REPLACE_WITH_TABLE_CONFIRMED_BY_DIAGNOSTICS",
+  "team_field": "REPLACE_WITH_TEAM_ID_FIELD",
+  "player_field": "REPLACE_WITH_PLAYER_ID_FIELD",
+  "slot_field": "REPLACE_WITH_SLOT_FIELD",
+  "team_id": 0,
+  "slot_values": {
+    "GK": "REPLACE",
+    "RB": "REPLACE",
+    "CB1": "REPLACE",
+    "CB2": "REPLACE",
+    "LB": "REPLACE",
+    "CDM1": "REPLACE",
+    "CDM2": "REPLACE",
+    "RM": "REPLACE",
+    "CAM": "REPLACE",
+    "LM": "REPLACE",
+    "ST": "REPLACE"
+  }
+}
