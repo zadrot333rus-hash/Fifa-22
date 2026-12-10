@@ -85,7 +85,7 @@ class Assistant(QMainWindow):
   g2=QGroupBox("Live Editor и физическая готовность");f2=QFormLayout(g2)
   self.memory_status=QLabel("Не проверено")
   f2.addRow("Диагностика FIFA22.exe",self.memory_status)
-  b=QPushButton("Калибровать / проверить адреса памяти");b.clicked.connect(self.check_memory);f2.addRow(b)
+  b=QPushButton("Проверить FIFA22.exe (без записи памяти)");b.clicked.connect(self.check_memory);f2.addRow(b)
   b=QPushButton("Открыть папку Lua-скриптов");b.clicked.connect(lambda:self.open_folder(ROOT/"lua"));f2.addRow(b)
   b=QPushButton("Открыть папку Lua-отчётов");b.clicked.connect(lambda:self.open_folder(BRIDGE));f2.addRow(b)
   l.addWidget(g2)
@@ -120,6 +120,26 @@ class Assistant(QMainWindow):
     expected=list(range(1,max(chunks)+1))
     if sorted(chunks)!=expected:raise ValueError("Экспорт Live Editor неполный: отсутствуют части JSON")
     self.data=json.loads("".join(chunks[i] for i in expected))
+    by_id={str(p.get("playerid")):p for p in self.data.get("players",[]) if p.get("playerid") is not None}
+    for line in lines:
+     if "FIFA22CA_STATUS|" not in line: continue
+     try:
+      tail=line.split("FIFA22CA_STATUS|",1)[1].split("|")
+      pid=tail[1].split("=",1)[1]
+      player=by_id.get(pid)
+      if not player: continue
+      for pair in "|".join(tail[2:]).split(";"):
+       if "=" not in pair: continue
+       key,value=pair.split("=",1);low=key.lower()
+       try: parsed=float(value)
+       except ValueError: parsed=value
+       if "fitness" in low:player["fitness"]=parsed
+       elif "stamina" in low:player["stamina"]=parsed
+       elif "morale" in low:player["morale"]=parsed
+       elif "sharpness" in low:player["sharpness"]=parsed
+       elif "injur" in low:player["injured"]=str(value).lower() not in ("0","false","none","")
+       elif "suspend" in low or "ban" in low:player["suspended"]=str(value).lower() not in ("0","false","none","")
+     except (IndexError,ValueError): continue
    else:raise ValueError("Поддерживаются JSON, CSV и LOG/TXT из Live Editor")
    self.data["players"]=apply_rotation_fallback(self.data.get("players",[]))
    if any(float(p.get("minutes_played",0) or 0)>0 for p in self.data.get("players",[])):
