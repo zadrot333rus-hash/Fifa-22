@@ -19,3 +19,24 @@ class Tests(unittest.TestCase):
   r=youth_priority([], [{"name":"Academy","position":"ST","ovr":50,"potential":90,"age":16}])
   self.assertEqual(r["prospects"][0]["name"],"Academy")
 if __name__=="__main__":unittest.main()
+
+class BridgeTests(unittest.TestCase):
+ def test_lineup_lua_requires_exact_11_and_explicit_schema(self):
+  import tempfile,json
+  from pathlib import Path
+  import live_bridge
+  old_config,old_out=live_bridge.CONFIG,live_bridge.OUT
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);live_bridge.CONFIG=root/"schema.json";live_bridge.OUT=root/"out"
+   live_bridge.CONFIG.write_text(json.dumps({"table":"teamsheets","team_field":"teamid","player_field":"playerid","slot_field":"slot","team_id":1,
+    "slot_values":{"GK":"gk","RB":"rb","CB1":"cb1","CB2":"cb2","LB":"lb","CDM1":"d1","CDM2":"d2","RM":"rm","CAM":"cam","LM":"lm","ST":"st"}}))
+   lineup=[{"slot":slot,"player":{"playerid":i+1}} for i,slot in enumerate(["GK","RB","CB","CB","LB","CDM","CDM","RM","CAM","LM","ST"])]
+   path=live_bridge.export_lineup_command(lineup,"4-2-3-1")
+   self.assertTrue(path.exists())
+   self.assertIn("EditDBTableField",path.read_text())
+   self.assertIn('slot="cb2"',path.read_text())
+  live_bridge.CONFIG,live_bridge.OUT=old_config,old_out
+ def test_rotation_fallback_not_real_fitness(self):
+  from analysis_engine import fitness
+  p={"estimated_fitness":73}
+  self.assertEqual(fitness(p),73)
