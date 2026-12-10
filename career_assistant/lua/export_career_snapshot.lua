@@ -58,9 +58,9 @@ local function encode(v)
 end
 
 local position_names = {
-    [0]="GK", [1]="RB", [2]="RWB", [3]="CB", [4]="LB", [5]="LWB",
-    [6]="CDM", [7]="RM", [8]="CM", [9]="LM", [10]="CAM",
-    [11]="CF", [12]="RW", [13]="ST", [14]="LW"
+    [0]="GK", [1]="CB", [2]="RB", [3]="LB", [4]="RWB", [5]="LWB",
+    [6]="CDM", [7]="CM", [8]="RM", [9]="LM", [10]="CAM",
+    [11]="CF", [12]="RW", [13]="LW", [14]="ST"
 }
 
 local ok, result = pcall(function()
@@ -89,6 +89,7 @@ local ok, result = pcall(function()
                     name = GetPlayerName(player_id),
                     position = position_names[pos_code] or "UNK",
                     position_code = pos_code,
+                    ovr = as_number(val(row, "overallrating")),
                     potential = as_number(val(row, "potential")),
                     contract_years = nil,
                     contract_valid_until = as_number(val(row, "contractvaliduntil")),
@@ -141,7 +142,7 @@ local ok, result = pcall(function()
         players=players,
         season_stats=stats,
         export_notes={
-            "OVR, age, live fitness, morale, injuries and suspensions are not included in this verified DB export.",
+            "Age, live fitness, morale, injuries and suspensions are not included in this verified DB export.",
             "Player attributes and potential are read from the players database table.",
             "Position mapping uses preferredposition1 numeric codes; verify if a mod changes database conventions."
         }
