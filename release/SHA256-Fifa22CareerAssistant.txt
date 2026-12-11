@@ -1,0 +1,8 @@
+Fifa22CareerAssistant-Windows-x64.zip (26 MB, обновлённая сборка от 10.12.2026):
+c15193fc379fc19c20e2a8ca70190e4b30d9c99938250195624a316c3720f257  Fifa22CareerAssistant-Windows-x64.zip
+
+Части (скачать все в одну папку, запустить merge.bat):
+caa5ba09a8645fb32606b57b638432cb95449c8527d7bbd2392ce6444c26f3e9  Fifa22CareerAssistant-Windows-x64.zip.part-0
+2a7eb0a1ac93ce9b31ed6c19275e529f46d7ef6200c4c95efc92da29fc12cff7  Fifa22CareerAssistant-Windows-x64.zip.part-1
+a1228def6524e4d02b2be22c803204bb3d58d7277480639e4c5d98f1f3f57900  Fifa22CareerAssistant-Windows-x64.zip.part-2
+38f717feeb8c7a36361eed801673333a1aa8fa23aacb32f0a08bd92eb5459b42  merge.bat
