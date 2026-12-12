@@ -44,10 +44,12 @@ local function csv(value)
     return s
 end
 
+local CSV_COLUMN_COUNT = 55
 local function row(values)
     local out = {}
-    for i, value in ipairs(values) do
-        out[i] = csv(value)
+    -- Не используем ipairs: nil в необязательном поле не должен обрезать строку.
+    for i = 1, CSV_COLUMN_COUNT do
+        out[i] = csv(values[i])
     end
     log(table.concat(out, ";"))
 end
@@ -163,7 +165,7 @@ local function run_export()
         "ballcontrol", "dribbling", "composure", "stamina", "strength",
         "jumping", "height", "weight",
         "crossing", "shortpassing", "longpassing", "vision", "curve",
-        "fkaccuracy", "shortpassing", "longpassing",
+        "fkaccuracy",
         "finishing", "shotpower", "longshots", "volleys", "penalties",
         "positioning", "headingaccuracy",
         "interceptions", "marking", "standingtackle", "slidingtackle",
@@ -198,7 +200,6 @@ local function run_export()
             get(p, "height"), get(p, "weight"),
             get(p, "crossing"), get(p, "shortpassing"), get(p, "longpassing"),
             get(p, "vision"), get(p, "curve"), get(p, "fkaccuracy"),
-            get(p, "shortpassing"), get(p, "longpassing"),
             get(p, "finishing"), get(p, "shotpower"), get(p, "longshots"),
             get(p, "volleys"), get(p, "penalties"), get(p, "positioning"),
             get(p, "headingaccuracy"),
